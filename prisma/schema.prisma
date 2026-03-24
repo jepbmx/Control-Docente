@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Maestro {
+  ID       String  @id @db.VarChar
+  nombre   String  @db.VarChar
+  telefono String  @db.VarChar
+  correo   String  @db.VarChar
+  password String  @db.VarChar
+  grupos   Grupo[]
+}
+
+model Alumno {
+  ID              String          @id @db.VarChar
+  nombre          String          @db.VarChar
+  matricula       String          @db.VarChar
+  telefono        String          @db.VarChar
+  correo          String          @db.VarChar
+  password        String          @db.VarChar
+  asistencias     Asistencia[]
+  gruposAlumno    Grupo_Alumno[]
+  participaciones Participacion[]
+}
+
+model Grupo {
+  ID              String          @id @db.VarChar
+  nombre          String          @db.VarChar
+  asignatura      String          @db.VarChar
+  periodo         String          @db.VarChar
+  id_maestro      String          @db.VarChar
+  asistencias     Asistencia[]
+  maestro         Maestro         @relation(fields: [id_maestro], references: [ID], onDelete: NoAction, onUpdate: NoAction, map: "ID_maestro")
+  gruposAlumno    Grupo_Alumno[]
+  participaciones Participacion[]
+}
+
+model Asistencia {
+  ID         String   @id @db.VarChar
+  fecha_hora DateTime @db.Timestamptz(6)
+  status     Boolean
+  id_grupo   String   @db.VarChar
+  id_alumno  String   @db.VarChar
+  alumno     Alumno   @relation(fields: [id_alumno], references: [ID], onDelete: NoAction, onUpdate: NoAction, map: "ID_alumno")
+  grupo      Grupo    @relation(fields: [id_grupo], references: [ID], onDelete: NoAction, onUpdate: NoAction, map: "ID_grupo")
+}
+
+model Participacion {
+  ID           String  @id @db.VarChar
+  fecha_hora   String  @db.VarChar
+  confirmacion Boolean
+  puntos       Decimal @db.Decimal
+  id_grupo     String  @db.VarChar
+  id_alumno    String  @db.VarChar
+  alumno       Alumno  @relation(fields: [id_alumno], references: [ID], onDelete: NoAction, onUpdate: NoAction, map: "ID_alumno")
+  grupo        Grupo   @relation(fields: [id_grupo], references: [ID], onDelete: NoAction, onUpdate: NoAction, map: "ID_grupo")
+}
+
+model Grupo_Alumno {
+  ID        String @id @db.VarChar
+  id_grupo  String @db.VarChar
+  id_alumno String @db.VarChar
+  alumno    Alumno @relation(fields: [id_alumno], references: [ID], onDelete: NoAction, onUpdate: NoAction, map: "ID_alumno")
+  grupo     Grupo  @relation(fields: [id_grupo], references: [ID], onDelete: NoAction, onUpdate: NoAction, map: "ID_grupo")
+}
